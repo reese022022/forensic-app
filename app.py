@@ -339,10 +339,13 @@ def main(page: ft.Page):
     page.title = "非正常死亡现勘辅助"
     page.padding = 16
 
-    try:
-        data_dir = Path(page.get_user_data_dir())
-    except Exception:
-        data_dir = Path.home() / ".forensic_app"
+    import os
+
+try:
+    data_dir = Path(os.getenv("FLET_APP_STORAGE_DATA"))
+except Exception:
+    # 开发模式 (flet run) 下的回退路径，不影响 Android APK
+    data_dir = Path.home() / ".forensic_app"
     data_dir.mkdir(parents=True, exist_ok=True)
     db_path = data_dir / "forensic.db"
     conn = sqlite3.connect(str(db_path), check_same_thread=False)
