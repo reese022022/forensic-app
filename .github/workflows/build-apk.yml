@@ -1,4 +1,4 @@
-name: Build Flet APK (Verbose)
+name: Build Flet APK
 
 on:
   workflow_dispatch:
@@ -17,12 +17,22 @@ jobs:
       - name: Install Flet CLI
         run: pip install flet
 
-      - name: Build APK with verbose logging
+      # 关键步骤：显式安装 Flutter SDK
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          # 注意：这里的版本号需要根据你的 Flet 版本进行调整，见下方说明
+
+      - name: Verify Flutter installation
+        run: flutter --version
+
+      - name: Build APK
         run: flet build apk -vv
 
       - name: Upload APK
         uses: actions/upload-artifact@v7
         with:
-          name: flet-apk-verbose
+          name: flet-apk
           path: build/apk/*.apk
           if-no-files-found: error
