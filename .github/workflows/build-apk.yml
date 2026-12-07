@@ -17,12 +17,20 @@ jobs:
       - name: Install Flet CLI
         run: pip install flet
 
-      # 关键步骤：显式安装 Flutter SDK
+      # 关键步骤：查询 Flet 所需的确切 Flutter 版本
+      - name: Get required Flutter version
+        id: flutter-version
+        run: |
+          FLUTTER_VERSION=$(python -c "import flet.version; print(flet.version.flutter_version)")
+          echo "Flet requires Flutter version: $FLUTTER_VERSION"
+          echo "version=$FLUTTER_VERSION" >> $GITHUB_OUTPUT
+
+      # 安装上一步查询到的精确版本
       - name: Set up Flutter
         uses: subosito/flutter-action@v2
         with:
           channel: stable
-          # 注意：这里的版本号需要根据你的 Flet 版本进行调整，见下方说明
+          flutter-version: ${{ steps.flutter-version.outputs.version }}
 
       - name: Verify Flutter installation
         run: flutter --version
