@@ -2,6 +2,7 @@ import flet as ft
 import sqlite3
 from datetime import datetime
 from pathlib import Path
+import os
 
 # ==================== 数据层 ====================
 
@@ -339,14 +340,10 @@ def main(page: ft.Page):
     page.title = "非正常死亡现勘辅助"
     page.padding = 16
 
-    import os
-
-try:
-    data_dir = Path(os.getenv("FLET_APP_STORAGE_DATA"))
-except Exception:
-    # 开发模式 (flet run) 下的回退路径，不影响 Android APK
-    data_dir = Path.home() / ".forensic_app"
+    _env_dir = os.getenv("FLET_APP_STORAGE_DATA")
+    data_dir = Path(_env_dir) if _env_dir else Path(".")
     data_dir.mkdir(parents=True, exist_ok=True)
+
     db_path = data_dir / "forensic.db"
     conn = sqlite3.connect(str(db_path), check_same_thread=False)
     conn.execute("CREATE TABLE IF NOT EXISTS photos (item TEXT, path TEXT, ts TEXT)")
@@ -523,7 +520,6 @@ except Exception:
             traceback.print_exc()
             print(f"[场景切换失败] {ex}")
 
-    # ====== 关键修复：Flet 1.x 使用 on_select 监听选择变化 ======
     scene_dropdown.on_select = on_scene_select
 
     async def take_photo(key, label):
