@@ -1,4 +1,4 @@
-name: Build Flet APK
+name: Build Signed Flet APK
 
 on:
   workflow_dispatch:
@@ -21,7 +21,6 @@ jobs:
         id: flutter-version
         run: |
           FLUTTER_VERSION=$(python -c "import flet.version; print(flet.version.flutter_version)")
-          echo "Flet requires Flutter version: $FLUTTER_VERSION"
           echo "version=$FLUTTER_VERSION" >> $GITHUB_OUTPUT
 
       - name: Set up Flutter
@@ -30,15 +29,22 @@ jobs:
           channel: stable
           flutter-version: ${{ steps.flutter-version.outputs.version }}
 
-      - name: Verify Flutter installation
-        run: flutter --version
+      - name: Decode keystore
+        run: |
+          echo "${{ secrets.ANDROID_KEYSTORE_BASE64 }}" | base64 --decode > ${{ runner.temp }}/upload-keystore.jks
+          ls -l ${{ runner.temp }}/upload-keystore.jks
 
-      - name: Build APK
+      - name: Build signed APK
+        env:
+          FLET_ANDROID_SIGNING_KEY_STORE: ${{ runner.temp }}/upload-keystore.jks
+          FLET_ANDROID_SIGNING_KEY_STORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          FLET_ANDROID_SIGNING_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          FLET_ANDROID_SIGNING_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
         run: flet build apk --module-name app.py -vv
 
       - name: Upload APK
         uses: actions/upload-artifact@v7
         with:
-          name: flet-apk
+          name: flet-apk-signed
           path: build/apk/*.apk
           if-no-files-found: error
